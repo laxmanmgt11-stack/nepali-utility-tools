@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="LAX WEB - Free Nepali and English online smart utility tools.">
+<meta name="theme-color" content="#10172c">
+<title>LAX WEB | Smart Online Tools</title>
+<style>
+:root {
+ --bg:#f4f6fc; --card:#fff; --text:#17213b;
+ --muted:#68738c; --primary:#6254e7; --border:#e5e9f2;
+ --soft:#eeedff;
+}
+body.dark {
+ --bg:#0b1120; --card:#151f33; --text:#f2f5ff;
+ --muted:#aab5ca; --border:#29364e; --soft:#28264c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;transition:.2s}
+header{background:linear-gradient(120deg,#151d42,#6254e7);
+ color:white;padding:22px 6%;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:900;letter-spacing:1px}
+.logo span{color:#ffce67}
+header p{margin:5px 0 0;font-size:13px;color:#ddd}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input,textarea{font:inherit}
+.btn{border:0;border-radius:10px;padding:11px 15px;
+ cursor:pointer;font-weight:bold}
+.white{background:white;color:#39318d}
+.primary{background:var(--primary);color:white}
+.secondary{background:var(--soft);color:var(--primary)}
+main{max-width:1200px;margin:auto;padding:25px 18px}
+.hero{padding:30px 24px;border-radius:20px;
+ background:linear-gradient(120deg,#29245e,#7566f0);
+ color:white;margin-bottom:24px}
+.hero h1{font-size:clamp(25px,5vw,40px);margin:0 0 12px}
+.hero p{color:#e3e0ff;line-height:1.6}
+.search{width:100%;padding:15px;border:1px solid var(--border);
+ border-radius:12px;background:var(--card);color:var(--text);
+ outline:none;margin:15px 0}
+.section-title{display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.tool{background:var(--card);padding:19px;border:1px solid var(--border);
+ border-radius:15px;cursor:pointer;transition:.2s}
+.tool:hover{transform:translateY(-4px);border-color:var(--primary);
+ box-shadow:0 8px 25px #6254e71c}
+.tool .emoji{font-size:29px}
+.tool h3{margin:12px 0 6px}
+.tool p{font-size:13px;color:var(--muted);line-height:1.5}
+.tag{font-size:11px;background:var(--soft);color:var(--primary);
+ padding:5px 9px;border-radius:20px}
+.panel{background:var(--card);border:1px solid var(--border);
+ padding:23px;border-radius:17px;margin-top:22px;display:none}
+.panel h2{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+.field input,.field textarea,.field select{
+ width:100%;padding:12px;border:1px solid var(--border);
+ border-radius:9px;background:var(--bg);color:var(--text);outline:none}
+.field textarea{min-height:100px;resize:vertical}
+.result{margin-top:17px;padding:17px;border-radius:12px;
+ background:var(--soft);color:var(--text);line-height:1.7;
+ overflow-wrap:anywhere}
+footer{text-align:center;padding:30px;color:var(--muted);
+ border-top:1px solid var(--border);margin-top:40px}
+a{color:var(--primary)}
+.hidden{display:none!important}
+@media(max-width:600px){
+ header{padding:18px}
+ .logo{font-size:24px}
+ main{padding:18px 13px}
+ .hero{padding:23px 18px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <div class="logo">LAX <span>WEB</span></div>
+  <p id="tagline">Smart Tools for Everyday Life</p>
+ </div>
+ <div class="actions">
+  <button class="btn white" onclick="changeLang()" id="langBtn">नेपाली</button>
+  <button class="btn white" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+ </div>
+</header>
+
+<main>
+ <section class="hero">
+  <h1 id="welcome">Everything You Need, In One Place.</h1>
+  <p id="intro">Free smart online tools. Fast, simple and easy to use.</p>
+  <strong>laxmanmungrati.com.np</strong>
+ </section>
+
+ <div class="section-title">
+  <h2 id="toolsTitle">Explore Our Tools</h2>
+  <span class="tag" id="count">18 TOOLS</span>
+ </div>
+ <input class="search" id="search" placeholder="🔍 Search tools..."
+ oninput="renderTools()">
+ <div class="grid" id="toolGrid"></div>
+
+ <section class="panel" id="panel">
+  <button class="btn secondary" onclick="closeTool()" id="back">← Back to Tools</button>
+  <h2 id="toolTitle"></h2>
+  <div id="toolFields"></div>
+  <button class="btn primary" style="margin-top:15px" onclick="calculate()" id="calcBtn">Calculate</button>
+  <div class="result hidden" id="result"></div>
+ </section>
+</main>
+
+<footer>
+ <strong>LAX WEB</strong>
+ <p>© <span id="year"></span> LAX WEB. All rights reserved.</p>
+ <p>Free Online Tools | Nepali + English</p>
+ <p><a href="mailto:contact@laxmanmungrati.com.np">Contact Us</a> ·
+ <a href="privacy.html">Privacy Policy</a> ·
+ <a href="about.html">About Us</a></p>
+</footer>
+
+<script>
+const tools=[
+ {id:"age",icon:"🎂",en:"Age Calculator",np:"उमेर क्याल्कुलेटर",desc:"Calculate your exact age"},
+ {id:"bmi",icon:"⚖️",en:"BMI Calculator",np:"BMI क्याल्कुलेटर",desc:"Check your body mass index"},
+ {id:"percent",icon:"📊",en:"Percentage Calculator",np:"प्रतिशत क्याल्कुलेटर",desc:"Calculate percentages"},
+ {id:"discount",icon:"🏷️",en:"Discount Calculator",np:"छुट क्याल्कुलेटर",desc:"Calculate sale prices"},
+ {id:"emi",icon:"🏦",en:"Loan EMI Calculator",np:"ऋण किस्ता क्याल्कुलेटर",desc:"Monthly loan payments"},
+ {id:"sip",icon:"📈",en:"SIP Calculator",np:"SIP क्याल्कुलेटर",desc:"Estimate investment growth"},
+ {id:"simple",icon:"💰",en:"Simple Interest",np:"साधारण ब्याज",desc:"Calculate simple interest"},
+ {id:"compound",icon:"💹",en:"Compound Interest",np:"चक्रवृद्धि ब्याज",desc:"Calculate compound growth"},
+ {id:"length",icon:"📏",en:"Length Converter",np:"लम्बाइ परिवर्तन",desc:"Meters, feet, inches, km"},
+ {id:"weight",icon:"⚖️",en:"Weight Converter",np:"तौल परिवर्तन",desc:"Kg, grams and pounds"},
+ {id:"temp",icon:"🌡️",en:"Temperature Converter",np:"तापक्रम परिवर्तन",desc:"Celsius and Fahrenheit"},
+ {id:"words",icon:"📝",en:"Word Counter",np:"शब्द गणक",desc:"Count words and characters"},
+ {id:"case",icon:"🔠",en:"Text Case Converter",np:"अक्षर परिवर्तन",desc:"Uppercase and lowercase"},
+ {id:"password",icon:"🔐",en:"Password Generator",np:"पासवर्ड जेनेरेटर",desc:"Create secure passwords"},
+ {id:"qr",icon:"📱",en:"QR Code Generator",np:"QR कोड जेनेरेटर",desc:"Create QR codes"},
+ {id:"calorie",icon:"🔥",en:"Daily Calorie Calculator",np:"क्यालोरी क्याल्कुलेटर",desc:"Estimate daily calories"},
+ {id:"gst",icon:"🧾",en:"Tax Calculator",np:"कर क्याल्कुलेटर",desc:"Calculate tax amounts"},
+ {id:"average",icon:"➗",en:"Average Calculator",np:"औसत क्याल्कुलेटर",desc:"Find the average of numbers"}
+];
+
+let lang="en",current="",theme="light";
+const $=id=>document.getElementById(id);
+function changeLang(){
+ lang=lang==="en"?"np":"en";
+ $("langBtn").textContent=lang==="en"?"नेपाली":"English";
+ $("welcome").textContent=lang==="en"?"Everything You Need, In One Place.":"तपाईंलाई चाहिने सबै स्मार्ट टुल्स एउटै ठाउँमा।";
+ $("intro").textContent=lang==="en"?"Free smart online tools. Fast, simple and easy to use.":"निःशुल्क स्मार्ट अनलाइन टुल्स। छिटो, सजिलो र उपयोगी।";
+ $("toolsTitle").textContent=lang==="en"?"Explore Our Tools":"हाम्रा टुल्सहरू";
+ $("calcBtn").textContent=lang==="en"?"Calculate":"गणना गर्नुहोस्";
+ $("back").textContent=lang==="en"?"← Back to Tools":"← टुल्समा फर्कनुहोस्";
+ renderTools();
+ if(current) openTool(current);
+}
+function toggleTheme(){
+ theme=theme==="light"?"dark":"light";
+ document.body.classList.toggle("dark",theme==="dark");
+ $("themeBtn").textContent=theme==="dark"?"☀️ Light":"🌙 Dark";
+}
+function renderTools(){
+ const q=$("search").value.toLowerCase();
+ $("toolGrid").innerHTML=tools.filter(t=>
+ (t.en+" "+t.np+" "+t.desc).toLowerCase().includes(q)
+ ).map(t=>`<div class="tool" onclick="openTool('${t.id}')">
+ <div class="emoji">${t.icon}</div>
+ <h3>${lang==="en"?t.en:t.np}</h3>
+ <p>${t.desc}</p><span class="tag">FREE TOOL</span></div>`).join("");
+}
+function field(id,label,type="number",placeholder=""){
+ return `<div class="field"><label>${label}</label>
+ <input id="${id}" type="${type}" placeholder="${placeholder}" ${type==="number"?'step="any"':''}></div>`;
+}
+function selectField(id,label,options){
+ return `<div class="field"><label>${label}</label><select id="${id}">${options.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></div>`;
+}
+function openTool(id){
+ current=id; const t=tools.find(x=>x.id===id);
+ $("panel").style.display="block";
+ $("toolTitle").textContent=lang==="en"?t.en:t.np;
+ $("result").classList.add("hidden");
+ let f="";
+ switch(id){
+ case "age": f=field("date","Date of Birth","date");break;
+ case "bmi": f=field("weight","Weight (kg)")+field("height","Height (cm)");break;
+ case "percent": f=field("num","Number")+field("total","Total");break;
+ case "discount": f=field("price","Original Price")+field("discount","Discount (%)");break;
+ case "emi": f=field("principal","Loan Amount")+field("rate","Annual Interest Rate (%)")+field("months","Duration (months)");break;
+ case "sip": f=field("monthly","Monthly Investment")+field("rate","Expected Annual Return (%)")+field("years","Years");break;
+ case "simple": case "compound":
+ f=field("principal","Principal Amount")+field("rate","Annual Interest Rate (%)")+field("years","Years");
+ if(id==="compound")f+=field("frequency","Compounding per year");
+ break;
+ case "length": f=field("amount","Value")+selectField("unit","Convert from",[["m","Meters"],["km","Kilometers"],["cm","Centimeters"],["ft","Feet"],["in","Inches"]])+selectField("to","Convert to",[["m","Meters"],["km","Kilometers"],["cm","Centimeters"],["ft","Feet"],["in","Inches"]]);break;
+ case "weight": f=field("amount","Value")+selectField("unit","Convert from",[["kg","Kilograms"],["g","Grams"],["lb","Pounds"]])+selectField("to","Convert to",[["kg","Kilograms"],["g","Grams"],["lb","Pounds"]]);break;
+ case "temp": f=field("amount","Temperature")+selectField("unit","Convert from",[["c","Celsius"],["f","Fahrenheit"]])+selectField("to","Convert to",[["c","Celsius"],["f","Fahrenheit"]]);break;
+ case "words": case "case":
+ f=`<div class="field"><label>Enter Text</label><textarea id="text" placeholder="Type or paste your text here..."></textarea></div>`;
+ if(id==="case")f+=selectField("mode","Convert to",[["upper","UPPERCASE"],["lower","lowercase"],["title","Title Case"]]);
+ break;
+ case "password": f=field("length","Password Length")+`<label><input type="checkbox" id="symbols" checked> Include symbols</label>`;break;
+ case "qr": f=`<div class="field"><label>Text or URL</label><input id="text" type="text" placeholder="Enter text or website URL"></div>`;break;
+ case "calorie": f=field("weight","Weight (kg)")+field("height","Height (cm)")+field("age","Age")+selectField("gender","Gender",[["male","Male"],["female","Female"]])+selectField("activity","Activity Level",[["1.2","Little exercise"],["1.375","Light exercise"],["1.55","Moderate exercise"],["1.725","Heavy exercise"]]);break;
+ case "gst": f=field("price","Amount")+field("rate","Tax Rate (%)");break;
+ case "average": f=`<div class="field"><label>Numbers (separated by commas)</label><textarea id="text" placeholder="10, 20, 30, 40"></textarea></div>`;break;
+ }
+ $("toolFields").innerHTML=`<div class="fields">${f}</div>`;
+ $("panel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function val(id){return Number($(id).value)}
+function show(s){
+ $("result").innerHTML=s;
+ $("result").classList.remove("hidden");
+}
+function calculate(){
+ const n=id=>val(id);
+ const money=x=>x.toLocaleString(undefined,{maximumFractionDigits:2});
+ switch(current){
+ case "age":{
+ const d=new Date($("date").value),now=new Date();
+ if(!$("date").value||d>now){show("Please enter a valid birth date.");return}
+ let y=now.getFullYear()-d.getFullYear(),m=now.getMonth()-d.getMonth(),days=now.getDate()-d.getDate();
+ if(days<0){m--;days+=new Date(now.getFullYear(),now.getMonth(),0).getDate()}
+ if(m<0){y--;m+=12}
+ show(`Your age: <b>${y} years, ${m} months, ${days} days</b>`);
+ break}
+ case "bmi":{
+ const w=n("weight"),h=n("height")/100;
+ if(w<=0||h<=0){show("Enter valid measurements.");return}
+ const b=w/(h*h);
+ show(`Your BMI: <b>${money(b)}</b><br>${b<18.5?"Underweight":b<25?"Normal range":b<30?"Overweight":"Obesity range"}<br><small>BMI is a screening measure, not a diagnosis.</small>`);break}
+ case "percent":{
+ if(n("total")===0){show("Total cannot be zero.");return}
+ show(`Result: <b>${money(n("num")/n("total")*100)}%</b>`);break}
+ case "discount":{
+ let p=n("price"),d=n("discount");
+ show(`Discount: ${money(p*d/100)}<br>Final Price: <b>${money(p*(1-d/100))}</b>`);break}
+ case "emi":{
+ let p=n("principal"),r=n("rate")/1200,m=n("months");
+ if(p<=0||m<=0){show("Enter valid loan details.");return}
+ let e=r===0?p/m:p*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1);
+ show(`Monthly EMI: <b>${money(e)}</b><br>Total Payment: ${money(e*m)}<br>Total Interest: ${money(e*m-p)}`);break}
+ case "sip":{
+ let p=n("monthly"),r=n("rate")/1200,m=n("years")*12;
+ if(p<=0||m<=0){show("Enter valid investment details.");return}
+ let total=r===0?p*m:p*((Math.pow(1+r,m)-1)/r)*(1+r);
+ show(`Estimated Value: <b>${money(total)}</b><br>Invested: ${money(p*m)}<br>Estimated Gain: ${money(total-p*m)}<br><small>Illustrative estimate, not guaranteed returns.</small>`);break}
+ case "simple":{
+ let p=n("principal"),i=p*n("rate")*n("years")/100;
+ show(`Interest: ${money(i)}<br>Total Amount: <b>${money(p+i)}</b>`);break}
+ case "compound":{
+ let p=n("principal"),r=n("rate")/100,y=n("years"),f=n("frequency");
+ if(f<=0){show("Enter valid frequency.");return}
+ let a=p*Math.pow(1+r/f,f*y);
+ show(`Final Amount: <b>${money(a)}</b><br>Interest Earned: ${money(a-p)}`);break}
+ case "length":{
+ let factors={m:1,km:1000,cm:.01,ft:.3048,in:.0254};
+ show(`<b>${money(n("amount")*factors[$("unit").value]/factors[$("to").value])}</b> ${$("to").value}`);break}
+ case "weight":{
+ let factors={kg:1,g:.001,lb:.45359237};
+ show(`<b>${money(n("amount")*factors[$("unit").value]/factors[$("to").value])}</b> ${$("to").value}`);break}
+ case "temp":{
+ let x=n("amount"),c=$("unit").value==="f"?(x-32)*5/9:x;
+ let out=$("to").value==="f"?c*9/5+32:c;
+ show(`<b>${money(out)}° ${$("to").value.toUpperCase()}</b>`);break}
+ case "words":{
+ let t=$("text").value.trim(),words=t?t.split(/\s+/).length:0;
+ show(`Words: <b>${words}</b><br>Characters: ${$("text").value.length}<br>Characters (without spaces): ${$("text").value.replace(/\s/g,"").length}`);break}
+ case "case":{
+ let t=$("text").value,mode=$("mode").value;
+ let out=mode==="upper"?t.toUpperCase():mode==="lower"?t.toLowerCase():t.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+ show(`<textarea id="output">${out.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea><button class="btn secondary" onclick="copyOutput()">Copy Text</button>`);break}
+ case "password":{
+ let l=Math.max(6,Math.min(64,n("length")||16));
+ let chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"+($("symbols").checked?"!@#$%^&*_-+=":"");
+ let a=new Uint32Array(l);crypto.getRandomValues(a);
+ let p=Array.from(a,x=>chars[x%chars.length]).join("");
+ show(`<b>${p}</b><br><button class="btn secondary" onclick="navigator.clipboard.writeText('${p}')">Copy Password</button>`);break}
+ case "qr":{
+ let t=$("text").value.trim();
+ if(!t){show("Enter text or URL first.");return}
+ show(`<img alt="QR Code" style="max-width:220px;width:100%" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(t)}"><br><small>QR generation requires an internet connection and an external service.</small>`);break}
+ case "calorie":{
+ let w=n("weight"),h=n("height"),a=n("age");
+ if(w<=0||h<=0||a<=0){show("Enter valid details.");return}
+ let b=10*w+6.25*h-5*a+($("gender").value==="male"?5:-161);
+ let c=b*n("activity").valueOf();
+ show(`Estimated daily maintenance calories: <b>${money(c)} kcal</b><br><small>Approximate adult estimate only.</small>`);break}
+ case "gst":{
+ let p=n("price"),r=n("rate");
+ show(`Tax: ${money(p*r/100)}<br>Total including tax: <b>${money(p*(1+r/100))}</b>`);break}
+ case "average":{
+ let a=$("text").value.split(",").map(Number).filter(Number.isFinite);
+ if(!a.length){show("Enter numbers separated by commas.");return}
+ show(`Count: ${a.length}<br>Average: <b>${money(a.reduce((x,y)=>x+y,0)/a.length)}</b>`);break}
+ }
+}
+function copyOutput(){
+ navigator.clipboard.writeText($("output").value).then(()=>alert("Copied!"));
+}
+function closeTool(){
+ $("panel").style.display="none";current="";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("year").textContent=new Date().getFullYear();
+renderTools();
+</script>
+</body>
+</html>
